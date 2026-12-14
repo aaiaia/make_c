@@ -1,0 +1,6 @@
+[submodule "cmake/v1/thirdparty/unity"]
+	path = cmake/v1/thirdparty/unity
+	url = https://github.com/ThrowTheSwitch/Unity.git
+[submodule "cmake/v1/thirdparty/cmock"]
+	path = cmake/v1/thirdparty/cmock
+	url = https://github.com/ThrowTheSwitch/CMock.git

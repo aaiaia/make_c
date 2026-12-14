@@ -1,0 +1,75 @@
+# Green Hills MULTI compiler for RH850.
+# The host library is a static archive. test/ links it into an image and
+# places .h0s0dsram and .h0s1dsram.
+#
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR rh850)
+
+set(GHS_COMP_ROOT "C:/ghs/comp_202614" CACHE PATH "Directory that contains ccrh850.exe")
+# Set Binary Convertion
+set(GHS_SREC "${GHS_COMP_ROOT}/gsrec.exe")
+if(NOT EXISTS "${GHS_SREC}")
+    message(FATAL_ERROR "gsrec.exe was not found in ${GHS_COMP_ROOT}.")
+endif()
+
+if(NOT EXISTS "${GHS_COMP_ROOT}/ccrh850.exe")
+    message(FATAL_ERROR "ccrh850.exe was not found in ${GHS_COMP_ROOT}.")
+endif()
+
+set(CMAKE_C_COMPILER "${GHS_COMP_ROOT}/ccrh850.exe" CACHE FILEPATH "GHS RH850 C compiler" FORCE)
+set(CMAKE_ASM_COMPILER "${GHS_COMP_ROOT}/ccrh850.exe" CACHE FILEPATH "GHS RH850 assembler" FORCE)
+set(CMAKE_AR "${GHS_COMP_ROOT}/ax.exe" CACHE FILEPATH "GHS librarian" FORCE)
+
+set(CMAKE_C_COMPILER_WORKS TRUE)
+set(CMAKE_C_COMPILER_FORCED TRUE)
+set(CMAKE_ASM_COMPILER_WORKS TRUE)
+set(CMAKE_ASM_COMPILER_FORCED TRUE)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+set(CMAKE_ASM_SOURCE_FILE_EXTENSIONS 850;asm;s;S)
+
+set(CMAKE_C_OUTPUT_EXTENSION .o)
+set(CMAKE_C_OUTPUT_EXTENSION_REPLACE ON)
+set(CMAKE_ASM_OUTPUT_EXTENSION .o)
+set(CMAKE_ASM_OUTPUT_EXTENSION_REPLACE ON)
+
+set(CMAKE_STATIC_LIBRARY_PREFIX "")
+set(CMAKE_STATIC_LIBRARY_SUFFIX ".a")
+
+# RH850/U2B is a G4MH core. ccrh850 defaults to rh850g3k.
+# Cache entries, not *_INIT: CMake's GHS module appends -O/-g to *_INIT.
+set(CMAKE_C_FLAGS                "-cpu=rh850g4mh" CACHE STRING "C flags")
+set(CMAKE_C_FLAGS_DEBUG          "-G -Odebug"     CACHE STRING "C flags (Debug)")
+set(CMAKE_C_FLAGS_RELEASE        "-Ospeed"        CACHE STRING "C flags (Release)")
+set(CMAKE_C_FLAGS_RELWITHDEBINFO "-G -Ospeed"     CACHE STRING "C flags (RelWithDebInfo)")
+set(CMAKE_C_FLAGS_MINSIZEREL     "-Osize"         CACHE STRING "C flags (MinSizeRel)")
+
+set(CMAKE_ASM_FLAGS_INIT "-cpu=rh850g4mh -rh850_fxu")
+set(CMAKE_ASM_FLAGS_DEBUG_INIT "-G")
+set(CMAKE_ASM_FLAGS_RELEASE_INIT "")
+set(CMAKE_ASM_FLAGS_RELWITHDEBINFO_INIT "-G")
+set(CMAKE_ASM_FLAGS_MINSIZEREL_INIT "")
+
+set(CMAKE_C_COMPILE_OBJECT
+    "<CMAKE_C_COMPILER> <DEFINES> <INCLUDES> <FLAGS> -c <SOURCE> -o <OBJECT>")
+set(CMAKE_ASM_COMPILE_OBJECT
+    "<CMAKE_ASM_COMPILER> <FLAGS> -c <SOURCE> -o <OBJECT>")
+set(CMAKE_C_LINK_EXECUTABLE
+    "<CMAKE_C_COMPILER> <FLAGS> <CMAKE_C_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>")
+# GHS recommends creating libraries with the driver so debug information (.dba) is kept.
+set(CMAKE_C_CREATE_STATIC_LIBRARY
+    "<CMAKE_C_COMPILER> <OBJECTS> -archive -o <TARGET>")
+
+# Header dependencies for Ninja/Makefile (ccrh850 supports -MD -MF).
+set(CMAKE_DEPFILE_FLAGS_C "-MD -MF <DEP_FILE>")
+set(CMAKE_C_DEPFILE_FORMAT gcc)
+set(CMAKE_C_DEPENDS_USE_COMPILER TRUE)
+
+set(CMAKE_C_RESPONSE_FILE_FLAG "@")
+set(CMAKE_C_USE_RESPONSE_FILE_FOR_OBJECTS ON)
+set(CMAKE_NINJA_FORCE_RESPONSE_FILE ON)
+
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
